@@ -8,7 +8,7 @@
 <!-- App instalada: estos metas DEBEN ser estáticos (iOS los lee antes de dibujar). black-translucent = pantalla completa real, sin franja negra -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="GPS AMB+">
+<meta name="apple-mobile-web-app-title" content="GPS AMB">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Ícono de la pestaña: marcador GPS con cruz médica. Para cambiarlo, reemplaza esta línea. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox=%220 0 512 512%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cdefs%3E%3CradialGradient id=%22gsp%22 gradientUnits=%22userSpaceOnUse%22 cx=%22236%22 cy=%22210%22 r=%22300%22 fx=%22236%22 fy=%22210%22%3E%3Cstop offset=%220%22 stop-color=%22%232563d6%22/%3E%3Cstop offset=%221%22 stop-color=%22%230c2358%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22256%22 fill=%22url%28%23gsp%29%22/%3E%3Cg transform=%22translate%28256 256%29 scale%281.05%29 translate%28-256 -256%29%22%3E%0A%3Cellipse cx=%22256%22 cy=%22404%22 rx=%2296%22 ry=%2220%22 fill=%22none%22 stroke=%22%23eaf6ff%22 stroke-opacity=%22.45%22 stroke-width=%2212%22/%3E%0A%3Cpath d=%22M342 108A132 132 0 0 1 382 160%22 fill=%22none%22 stroke=%22%23eaf6ff%22 stroke-width=%2216%22 stroke-linecap=%22round%22 stroke-opacity=%22.9%22/%3E%0A%3Cpath d=%22M364 70A176 176 0 0 1 424 148%22 fill=%22none%22 stroke=%22%23eaf6ff%22 stroke-width=%2216%22 stroke-linecap=%22round%22 stroke-opacity=%22.55%22/%3E%0A%3Cpath d=%22M256 392C226 350 150 296 150 212A106 106 0 1 1 362 212C362 296 286 350 256 392Z%22 fill=%22%23eaf6ff%22/%3E%0A%3Cpath d=%22M237 154h38v39h39v38h-39v39h-38v-39h-39v-38h39z%22 fill=%22%23e11d48%22/%3E%3C/g%3E%3C/svg%3E">
@@ -49,7 +49,7 @@
 <script>
 (function () {
   var PWA = {
-    nombre:       "GPS AMB+",  // nombre bajo el ícono al instalar
+    nombre:       "GPS AMB",  // nombre bajo el ícono al instalar
     color1:       "#2563d6",    // degradado del ícono: centro (azul brillante)
     color2:       "#0c2358",    // degradado del ícono: borde (azul oscuro)
     colorGlifo:   "#eaf6ff",    // marcador GPS
@@ -247,45 +247,61 @@
   }
 
   /* ===== PANTALLA GPS (vive en este mismo archivo para poder usar el GPS del celular) ===== */
-  #gpsApp{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 26px;box-sizing:border-box;
-    font-family:'Rajdhani',system-ui,sans-serif;color:#e2e8f0;background:radial-gradient(ellipse at 50% 0%,#0b1a3d 0%,#020617 70%)}
+  #gpsApp{--bg:#05080f;--bg2:#0b1324;--card:#0e1628;--card2:#131d33;--line:rgba(148,163,184,.16);--tx:#e8edf5;--mut:#8b98ae;--acc:#22d3ee;--acc2:#6366f1;--ok:#22c55e;--warn:#f59e0b;
+    height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 28px;box-sizing:border-box;color:var(--tx);
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%);transition:background .3s,color .3s}
+  #gpsApp.claro{--bg:#eef2f7;--bg2:#ffffff;--card:#ffffff;--card2:#f5f7fb;--line:#dde4ee;--tx:#0f172a;--mut:#64748b;--acc:#0891b2;--acc2:#4f46e5}
   #gpsApp *{box-sizing:border-box}
-  .g-tit{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
-  .g-logo{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;
-    background:radial-gradient(circle at 40% 35%,#2563d6,#0c2358);box-shadow:0 0 18px rgba(34,211,238,.45)}
-  .g-tit h2{margin:0;font-family:'Orbitron',system-ui,sans-serif;font-size:16px;font-weight:800;letter-spacing:.08em;
-    background:linear-gradient(100deg,#a5f3fc,#22d3ee,#3b82f6,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .g-tit small{display:block;font-size:12.5px;color:#7dd3fc;letter-spacing:.12em;font-weight:600}
-  .g-est{border-radius:18px;padding:16px;background:rgba(15,23,42,.78);border:1px solid rgba(34,211,238,.28);
-    box-shadow:0 0 24px rgba(34,211,238,.08) inset;text-align:center}
-  .g-big{font-family:'Orbitron',system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:.14em;display:flex;align-items:center;justify-content:center;gap:10px}
-  .g-dot{width:12px;height:12px;border-radius:50%;background:#475569}
-  .g-on .g-dot{background:#22d3ee;box-shadow:0 0 0 0 rgba(34,211,238,.7);animation:gPulso 1.5s infinite}
-  .g-warn .g-dot{background:#f59e0b}
-  @keyframes gPulso{70%{box-shadow:0 0 0 12px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
-  .g-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:left}
-  .g-grid div{background:rgba(2,6,23,.7);border:1px solid rgba(99,102,241,.2);border-radius:12px;padding:9px 11px}
-  .g-grid small{display:block;font-size:11px;color:#94a3b8;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
-  .g-grid b{font-family:'Orbitron',system-ui,sans-serif;font-size:14px;color:#a5f3fc;font-weight:500}
-  .g-msg{margin-top:12px;font-size:15px;color:#cbd5e1;line-height:1.4}
-  .g-msg .cola{color:#fbbf24}
-  #gpsApp label{display:block;font-size:12px;color:#7dd3fc;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 5px}
-  #gpsApp input,#gpsApp select{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(34,211,238,.25);background:rgba(15,23,42,.85);
-    color:#fff;font-size:16px;font-family:inherit;outline:none}
-  #gpsApp input:focus,#gpsApp select:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+  .g-wrap{max-width:480px;margin:0 auto}
+  .g-tit{display:flex;align-items:center;gap:12px;margin:2px 0 16px}
+  .g-logo{width:44px;height:44px;border-radius:50%;flex:none;box-shadow:0 6px 18px rgba(37,99,235,.35)}
+  .g-logo svg{display:block}
+  .g-tit h2{margin:0;font-family:'Orbitron',system-ui,sans-serif;font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--tx)}
+  .g-tit small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-top:2px}
+  .g-tema{margin-left:auto;flex:none;width:58px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--card2);position:relative;cursor:pointer;padding:0}
+  .g-tema i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;
+    background:linear-gradient(135deg,#334155,#0f172a);transition:left .25s,background .25s}
+  #gpsApp.claro .g-tema i{left:29px;background:linear-gradient(135deg,#fde68a,#f59e0b)}
+  .g-est{border-radius:20px;padding:18px 16px 16px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center}
+  .g-big{font-size:17px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:10px}
+  .g-dot{width:14px;height:14px;border-radius:50%;background:#64748b;flex:none}
+  .g-on{border-color:rgba(34,197,94,.45)}
+  .g-on .g-big{color:var(--ok)}
+  .g-on .g-dot{background:var(--ok);box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:gPulso 1.5s infinite}
+  .g-warn{border-color:rgba(245,158,11,.45)}
+  .g-warn .g-big{color:var(--warn)}
+  .g-warn .g-dot{background:var(--warn)}
+  @keyframes gPulso{70%{box-shadow:0 0 0 12px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  .g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+  .g-grid div:nth-child(3){grid-column:1/-1;order:4}
+  .g-grid div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 6px}
+  .g-grid small{display:block;font-size:10.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .g-grid b{display:block;font-size:14px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .g-msg{margin-top:12px;font-size:14px;color:var(--mut);line-height:1.45}
+  .g-msg b{color:var(--tx)}
+  .g-msg .cola{color:var(--warn)}
+  #gForm,#gEBox{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px 16px}
+  #gpsApp label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);font-weight:700;margin:12px 0 6px}
+  #gpsApp input,#gpsApp select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+    color:var(--tx);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+  #gpsApp select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238b98ae' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  #gpsApp select option{background:var(--card);color:var(--tx)}
+  #gpsApp input:focus,#gpsApp select:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
   .g-otro{display:none;margin-top:8px}
-  .g-lst{margin-top:8px;font-size:13px;color:#94a3b8}
-  .g-lst.ok{color:#5eead4}.g-lst.err{color:#fbbf24}
-  .g-lst a{color:#a5f3fc;margin-left:6px}
-  .g-hint{text-transform:none;letter-spacing:0;color:#94a3b8;font-weight:500}
-  #gEBox select{border-color:rgba(167,139,250,.45);font-weight:700}
-  .g-btn{width:100%;margin-top:18px;padding:17px;border:0;border-radius:16px;font-family:'Orbitron',system-ui,sans-serif;font-size:14px;
-    font-weight:800;letter-spacing:.12em;color:#fff;background:linear-gradient(100deg,#06b6d4,#3b82f6,#8b5cf6);box-shadow:0 8px 28px rgba(59,130,246,.45)}
-  .g-btn.stop{background:linear-gradient(100deg,#334155,#1e293b);box-shadow:none}
-  #gpsApp details{margin-top:14px;background:rgba(15,23,42,.7);border:1px solid rgba(99,102,241,.25);border-radius:14px;padding:11px 13px}
-  #gpsApp summary{font-weight:600;font-size:15px;color:#a5f3fc;cursor:pointer}
-  .g-ayuda{font-size:14.5px;color:#cbd5e1;line-height:1.5;margin-top:8px}
-  .g-ayuda b{color:#fff}
+  .g-lst{margin-top:8px;font-size:13px;color:var(--mut)}
+  .g-lst.ok{color:var(--ok)}.g-lst.err{color:var(--warn)}
+  .g-lst a{color:var(--acc);margin-left:6px;font-weight:700}
+  .g-hint{font-weight:500;color:var(--mut);opacity:.8}
+  #gEBox select{font-weight:800;border-color:color-mix(in srgb,var(--acc2) 45%,transparent)}
+  .g-btn{width:100%;margin-top:16px;padding:17px;border:0;border-radius:18px;font-size:16px;font-weight:800;letter-spacing:.06em;color:#fff;cursor:pointer;
+    background:linear-gradient(100deg,#06b6d4,#3b82f6 55%,#6366f1);box-shadow:0 10px 28px rgba(59,130,246,.4);transition:transform .12s}
+  .g-btn:active{transform:scale(.97)}
+  .g-btn.stop{background:linear-gradient(100deg,#ef4444,#b91c1c);box-shadow:0 10px 28px rgba(239,68,68,.35)}
+  #gpsApp details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  #gpsApp summary{font-weight:700;font-size:14.5px;color:var(--tx);cursor:pointer}
+  .g-ayuda{font-size:14px;color:var(--mut);line-height:1.55;margin-top:8px}
+  .g-ayuda b{color:var(--tx)}
+  @media(min-width:700px){ #gpsApp{padding-top:34px} .g-est,#gForm,#gEBox{padding-left:20px;padding-right:20px} }
 </style>
 </head>
 <body>
@@ -330,7 +346,7 @@
   </div>
 </div>
 <div id="pieSired" aria-hidden="true"><canvas id="pieFx"></canvas><i class="res"></i><i class="lin"></i><div class="cont"><i class="pt"></i><span class="tx" id="pieTxt">TECNOLOGÍA SIRED</span><i class="pt"></i></div></div>
-<div id="marco"><div id="gpsApp">
+<div id="marco"><div id="gpsApp"><div class="g-wrap">
   <div class="g-tit">
     <div class="g-logo"><svg width="46" height="46" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="gsp2" gradientUnits="userSpaceOnUse" cx="236" cy="210" r="300" fx="236" fy="210"><stop offset="0" stop-color="#2563d6"/><stop offset="1" stop-color="#0c2358"/></radialGradient></defs><circle cx="256" cy="256" r="256" fill="url(#gsp2)"/><g transform="translate(256 256) scale(1.05) translate(-256 -256)">
 <ellipse cx="256" cy="404" rx="96" ry="20" fill="none" stroke="#eaf6ff" stroke-opacity=".45" stroke-width="12"/>
@@ -338,7 +354,8 @@
 <path d="M364 70A176 176 0 0 1 424 148" fill="none" stroke="#eaf6ff" stroke-width="16" stroke-linecap="round" stroke-opacity=".55"/>
 <path d="M256 392C226 350 150 296 150 212A106 106 0 1 1 362 212C362 296 286 350 256 392Z" fill="#eaf6ff"/>
 <path d="M237 154h38v39h39v38h-39v39h-38v-39h-39v-38h39z" fill="#e11d48"/></g></svg></div>
-    <div><h2>AMBULANCIA · GPS</h2><small>CENTRO DE REFERENCIAS · SANTO DOMINGO</small></div>
+    <div><h2>AMBULANCIA · GPS</h2><small>Centro de Referencias · Santo Domingo</small></div>
+    <button class="g-tema" id="gTema" title="Modo claro / oscuro"><i id="gTemaI">🌙</i></button>
   </div>
   <div class="g-est" id="gEst">
     <div class="g-big"><span class="g-dot"></span><span id="gEstTxt">SIN TRANSMITIR</span></div>
@@ -348,7 +365,7 @@
       <div><small>Posición</small><b id="gPos">—</b></div>
       <div><small>Precisión</small><b id="gPrec">—</b></div>
     </div>
-    <div class="g-msg" id="gMsg">Complete los datos y pulse <b>INICIAR TRANSMISIÓN</b>.</div>
+    <div class="g-msg" id="gMsg">Elija la unidad y el personal, y pulse <b>Iniciar transmisión</b>.</div>
   </div>
   <div id="gForm">
     <label>Clave GPS</label><input id="gK" type="password" placeholder="Clave de CONFIG → GPS_TOKEN">
@@ -365,7 +382,7 @@
     <label>📍 Estado de la unidad <small class="g-hint">· puede cambiarlo durante el viaje</small></label>
     <select id="gE"><option>EN RUTA AL DESTINO</option><option>RECOGIENDO PACIENTE</option><option>TRASLADANDO PACIENTE</option><option>PACIENTE ENTREGADO</option><option>RETORNANDO A BASE</option><option>DISPONIBLE EN BASE</option></select>
   </div>
-  <button class="g-btn" id="gBtn">INICIAR TRANSMISIÓN</button>
+  <button class="g-btn" id="gBtn">▶ INICIAR TRANSMISIÓN</button>
   <details>
     <summary>❓ Permiso de ubicación / ayuda</summary>
     <div class="g-ayuda">
@@ -375,7 +392,7 @@
       <p><b>Durante el traslado</b> deje esta pantalla abierta: se mantiene encendida sola. Sin señal, las posiciones se guardan y se envían cuando vuelve la cobertura.</p>
     </div>
   </details>
-</div></div>
+</div></div></div>
 
 <noscript>Esta página necesita JavaScript activado.</noscript>
 <script>
@@ -588,6 +605,11 @@
     var SERVIDOR = URL_APPS_SCRIPT.split("?")[0];   // dirección /exec, sin ?page=gps
     var CADA_SEG = 15;                              // cada cuántos segundos se envía
     var W = null, T = null, last = null, enviadas = 0, wake = null, enviando = false, opaco = false;
+    (function () { var app = $("gpsApp"), t = "oscuro"; try { t = localStorage.getItem("amb_tema") || "oscuro"; } catch (e) {}
+      function poner(v) { app.classList.toggle("claro", v === "claro"); $("gTemaI").textContent = v === "claro" ? "☀️" : "🌙";
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = v === "claro" ? "#eef2f7" : "#05080f";
+        try { localStorage.setItem("amb_tema", v); } catch (e) {} }
+      poner(t); $("gTema").onclick = function () { poner(app.classList.contains("claro") ? "oscuro" : "claro"); }; })();
     var CAMPOS = ["gU", "gUo", "gR", "gC", "gCo", "gE", "gK"];
     function guardado(id) { try { return localStorage.getItem("amb_" + id) || ""; } catch (e) { return ""; } }
     /* ---- listas desde Google Sheets: CAT_VEHICULOS, CAT_PERSONAL, CAT_ESTADOS_GPS ---- */
@@ -671,7 +693,7 @@
     function detener(msg) {
       if (W !== null) navigator.geolocation.clearWatch(W); clearInterval(T); W = null;
       if (wake) { try { wake.release(); } catch (e) {} wake = null; }
-      $("gBtn").textContent = "INICIAR TRANSMISIÓN"; $("gBtn").className = "g-btn"; $("gForm").style.display = "";
+      $("gBtn").textContent = "▶ INICIAR TRANSMISIÓN"; $("gBtn").className = "g-btn"; $("gForm").style.display = "";
       if (msg) estado("g-warn", msg[0], msg[1]);
     }
     $("gBtn").onclick = function () {
@@ -693,7 +715,7 @@
       }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
       T = setInterval(tick, CADA_SEG * 1000);
       pantallaEncendida();
-      $("gBtn").textContent = "DETENER TRANSMISIÓN"; $("gBtn").className = "g-btn stop"; $("gForm").style.display = "none";
+      $("gBtn").textContent = "■ DETENER TRANSMISIÓN"; $("gBtn").className = "g-btn stop"; $("gForm").style.display = "none";
     };
   })();
 </script>
