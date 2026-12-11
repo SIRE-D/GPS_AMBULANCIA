@@ -273,6 +273,12 @@
   #gpsApp input,#gpsApp select{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(34,211,238,.25);background:rgba(15,23,42,.85);
     color:#fff;font-size:16px;font-family:inherit;outline:none}
   #gpsApp input:focus,#gpsApp select:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+  .g-otro{display:none;margin-top:8px}
+  .g-lst{margin-top:8px;font-size:13px;color:#94a3b8}
+  .g-lst.ok{color:#5eead4}.g-lst.err{color:#fbbf24}
+  .g-lst a{color:#a5f3fc;margin-left:6px}
+  .g-hint{text-transform:none;letter-spacing:0;color:#94a3b8;font-weight:500}
+  #gEBox select{border-color:rgba(167,139,250,.45);font-weight:700}
   .g-btn{width:100%;margin-top:18px;padding:17px;border:0;border-radius:16px;font-family:'Orbitron',system-ui,sans-serif;font-size:14px;
     font-weight:800;letter-spacing:.12em;color:#fff;background:linear-gradient(100deg,#06b6d4,#3b82f6,#8b5cf6);box-shadow:0 8px 28px rgba(59,130,246,.45)}
   .g-btn.stop{background:linear-gradient(100deg,#334155,#1e293b);box-shadow:none}
@@ -345,12 +351,19 @@
     <div class="g-msg" id="gMsg">Complete los datos y pulse <b>INICIAR TRANSMISIÓN</b>.</div>
   </div>
   <div id="gForm">
-    <label>Unidad</label><input id="gU" placeholder="AMB-01" autocapitalize="characters">
-    <label>N° de referencia (opcional)</label><input id="gR" placeholder="2215 - 00710">
-    <label>Conductor</label><input id="gC" placeholder="Nombre del conductor">
-    <label>Estado</label>
-    <select id="gE"><option>EN RUTA AL DESTINO</option><option>RECOGIENDO PACIENTE</option><option>PACIENTE ENTREGADO</option><option>RETORNANDO</option></select>
     <label>Clave GPS</label><input id="gK" type="password" placeholder="Clave de CONFIG → GPS_TOKEN">
+    <div class="g-lst" id="gLst">🔑 Escriba la clave para cargar las listas</div>
+    <label>🚑 Unidad / vehículo</label>
+    <select id="gU"><option value="">— Seleccione la unidad —</option></select>
+    <input id="gUo" class="g-otro" placeholder="Escriba la unidad (ej. AMB-02)" autocapitalize="characters">
+    <label>👨‍⚕️ Conductor / personal de salud</label>
+    <select id="gC"><option value="">— Seleccione quién va a bordo —</option></select>
+    <input id="gCo" class="g-otro" placeholder="Escriba el nombre">
+    <label>N° de referencia (opcional)</label><input id="gR" placeholder="2215 - 00710">
+  </div>
+  <div id="gEBox">
+    <label>📍 Estado de la unidad <small class="g-hint">· puede cambiarlo durante el viaje</small></label>
+    <select id="gE"><option>EN RUTA AL DESTINO</option><option>RECOGIENDO PACIENTE</option><option>TRASLADANDO PACIENTE</option><option>PACIENTE ENTREGADO</option><option>RETORNANDO A BASE</option><option>DISPONIBLE EN BASE</option></select>
   </div>
   <button class="g-btn" id="gBtn">INICIAR TRANSMISIÓN</button>
   <details>
@@ -575,8 +588,48 @@
     var SERVIDOR = URL_APPS_SCRIPT.split("?")[0];   // dirección /exec, sin ?page=gps
     var CADA_SEG = 15;                              // cada cuántos segundos se envía
     var W = null, T = null, last = null, enviadas = 0, wake = null, enviando = false, opaco = false;
-    var CAMPOS = ["gU", "gR", "gC", "gE", "gK"];
-    CAMPOS.forEach(function (id) { try { var v = localStorage.getItem("amb_" + id); if (v) $(id).value = v; } catch (e) {} });
+    var CAMPOS = ["gU", "gUo", "gR", "gC", "gCo", "gE", "gK"];
+    function guardado(id) { try { return localStorage.getItem("amb_" + id) || ""; } catch (e) { return ""; } }
+    /* ---- listas desde Google Sheets: CAT_VEHICULOS, CAT_PERSONAL, CAT_ESTADOS_GPS ---- */
+    function opciones(sel, items, vacio, otro) {
+      var prev = sel.value || guardado(sel.id);
+      sel.innerHTML = '<option value="">' + vacio + '</option>' + items.map(function (o) { return '<option value="' + o[0].replace(/"/g, "&quot;") + '">' + o[1] + '</option>'; }).join("") +
+        (otro ? '<option value="__otro">✏️ Otro (escribir)</option>' : "");
+      if (prev && [].some.call(sel.options, function (o) { return o.value === prev; })) sel.value = prev;
+      else if (prev && otro) { sel.value = "__otro"; var inp = $(sel.id + "o"); if (inp && !inp.value) inp.value = prev; }
+      var x = $(sel.id + "o"); if (x) x.style.display = sel.value === "__otro" ? "block" : "none";
+    }
+    function pintarListas(d) {
+      opciones($("gU"), (d.unidades || []).map(function (u) { return [u.cod, u.cod + (u.des ? " · " + u.des : "") + (u.placa ? " · " + u.placa : "")]; }), "— Seleccione la unidad —", true);
+      opciones($("gC"), (d.personal || []).map(function (p) { return [p.nombre, p.nombre + (p.cargo ? " · " + p.cargo : "")]; }), "— Seleccione quién va a bordo —", true);
+      if (d.estados && d.estados.length) opciones($("gE"), d.estados.map(function (e) { return [e, e]; }), "— Estado —", false);
+      if (!$("gE").value && $("gE").options.length > 1) $("gE").selectedIndex = 1;
+    }
+    var listasCache = null; try { listasCache = JSON.parse(localStorage.getItem("amb_listas") || "null"); } catch (e) {}
+    function cargarListas() {
+      var k = $("gK").value.trim(); if (!k) return;
+      var cb = "sired_cat_" + Date.now(), sc = document.createElement("script"), lst = $("gLst");
+      lst.className = "g-lst"; lst.textContent = "⏳ Cargando listas desde la hoja…";
+      var to = setTimeout(function () { fin(); lst.className = "g-lst err"; lst.innerHTML = "📵 Sin conexión: se usan las listas guardadas" + (listasCache ? "" : " (ninguna aún)") + '<a href="#" id="gRe">Reintentar</a>'; reLink(); }, 15000);
+      function fin() { clearTimeout(to); try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); }
+      window[cb] = function (d) { fin();
+        if (!d || d.ok === false) { lst.className = "g-lst err"; lst.innerHTML = "⚠ " + ((d && d.error) || "No se pudo leer") + '<a href="#" id="gRe">Reintentar</a>'; return reLink(); }
+        listasCache = d; try { localStorage.setItem("amb_listas", JSON.stringify(d)); } catch (e) {}
+        pintarListas(d); lst.className = "g-lst ok";
+        lst.innerHTML = "✓ " + d.unidades.length + " unidades · " + d.personal.length + " personas" + (d.personal.length ? "" : " (agréguelas en la hoja CAT_PERSONAL)") + '<a href="#" id="gRe">🔄 Actualizar</a>'; reLink();
+      };
+      sc.onerror = function () { fin(); lst.className = "g-lst err"; lst.innerHTML = "⚠ No se pudo conectar" + '<a href="#" id="gRe">Reintentar</a>'; reLink(); };
+      sc.src = SERVIDOR + "?action=catalogos&token=" + encodeURIComponent(k) + "&callback=" + cb + "&_=" + Date.now();
+      document.body.appendChild(sc);
+    }
+    function reLink() { var a = $("gRe"); if (a) a.onclick = function (e) { e.preventDefault(); cargarListas(); }; }
+    ["gU", "gC"].forEach(function (id) { $(id).addEventListener("change", function () { $(id + "o").style.display = this.value === "__otro" ? "block" : "none"; if (this.value === "__otro") $(id + "o").focus(); }); });
+    function valor(id) { var v = $(id).value; return v === "__otro" ? $(id + "o").value.trim() : v; }
+    CAMPOS.forEach(function (id) { var v = guardado(id); if (v && $(id).tagName !== "SELECT") $(id).value = v; });
+    pintarListas(listasCache || { unidades: [], personal: [] });
+    $("gK").addEventListener("change", cargarListas);
+    $("gE").addEventListener("change", function () { try { localStorage.setItem("amb_gE", this.value); } catch (e) {} if (last && W !== null) tick(); });   // envía el nuevo estado al instante
+    if ($("gK").value.trim()) cargarListas();
     function cola() { try { return JSON.parse(localStorage.getItem("amb_cola") || "[]"); } catch (e) { return []; } }
     function guardarCola(q) { try { localStorage.setItem("amb_cola", JSON.stringify(q.slice(-2000))); } catch (e) {} $("gCola").textContent = q.length; }
     guardarCola(cola());
@@ -592,7 +645,7 @@
     function tick() {
       if (!last) return;
       var c = last.coords, q = cola();
-      q.push({ unidad: $("gU").value.trim() || "AMB-01", ref: $("gR").value.trim(), conductor: $("gC").value.trim(), estado: $("gE").value,
+      q.push({ unidad: valor("gU") || "AMB-01", ref: $("gR").value.trim(), conductor: valor("gC"), estado: $("gE").value,
                token: $("gK").value.trim(), lat: c.latitude.toFixed(6), lng: c.longitude.toFixed(6),
                vel: c.speed != null ? Math.round(c.speed * 3.6) : "", t: last.timestamp || Date.now() });
       guardarCola(q); vaciar();
@@ -624,6 +677,8 @@
     $("gBtn").onclick = function () {
       if (W !== null) return detener(["TRANSMISIÓN DETENIDA", cola().length ? "Quedan " + cola().length + " posiciones por enviar; se enviarán al volver a iniciar." : "Puede cerrar la app."]);
       if (!$("gK").value.trim()) return estado("g-warn", "FALTA LA CLAVE", "Escriba la clave GPS.");
+      if (!valor("gU")) return estado("g-warn", "FALTA LA UNIDAD", "Seleccione la unidad / vehículo.");
+      if (!valor("gC")) return estado("g-warn", "FALTA EL PERSONAL", "Seleccione el conductor o personal de salud.");
       CAMPOS.forEach(function (id) { try { localStorage.setItem("amb_" + id, $(id).value); } catch (e) {} });
       if (!navigator.geolocation) return estado("g-warn", "SIN GPS", "Este dispositivo no tiene GPS disponible.");
       estado("g-warn", "BUSCANDO SEÑAL GPS…", "Si el teléfono pregunta, toque <b>Permitir</b> ubicación.");
