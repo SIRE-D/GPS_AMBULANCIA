@@ -622,7 +622,7 @@
       var x = $(sel.id + "o"); if (x) x.style.display = sel.value === "__otro" ? "block" : "none";
     }
     function pintarListas(d) {
-      opciones($("gU"), (d.unidades || []).map(function (u) { return [u.cod, u.cod + (u.des ? " · " + u.des : "") + (u.placa ? " · " + u.placa : "")]; }), "— Seleccione la unidad —", true);
+      opciones($("gU"), (d.unidades || []).map(function (u) { return [u.cod, u.cod + (u.des ? " · " + u.des : "")];   // la placa queda solo en la hoja }), "— Seleccione la unidad —", true);
       opciones($("gC"), (d.personal || []).map(function (p) { return [p.nombre, p.nombre + (p.cargo ? " · " + p.cargo : "")]; }), "— Seleccione quién va a bordo —", true);
       if (d.estados && d.estados.length) opciones($("gE"), d.estados.map(function (e) { return [e, e]; }), "— Estado —", false);
       if (!$("gE").value && $("gE").options.length > 1) $("gE").selectedIndex = 1;
