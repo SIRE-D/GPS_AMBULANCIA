@@ -249,6 +249,41 @@
     .a1,.a2,.a3,.haz,.marca::before,.marca::after,.marca .txt,.anillos .nucleo{animation:none}
     .marca{animation:none}
   }
+
+  /* ===== PANTALLA GPS (vive en este mismo archivo para poder usar el GPS del celular) ===== */
+  #gpsApp{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 26px;box-sizing:border-box;
+    font-family:'Rajdhani',system-ui,sans-serif;color:#e2e8f0;background:radial-gradient(ellipse at 50% 0%,#0b1a3d 0%,#020617 70%)}
+  #gpsApp *{box-sizing:border-box}
+  .g-tit{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+  .g-logo{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:radial-gradient(circle at 40% 35%,#2563d6,#0c2358);box-shadow:0 0 18px rgba(34,211,238,.45)}
+  .g-tit h2{margin:0;font-family:'Orbitron',system-ui,sans-serif;font-size:16px;font-weight:800;letter-spacing:.08em;
+    background:linear-gradient(100deg,#a5f3fc,#22d3ee,#3b82f6,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .g-tit small{display:block;font-size:12.5px;color:#7dd3fc;letter-spacing:.12em;font-weight:600}
+  .g-est{border-radius:18px;padding:16px;background:rgba(15,23,42,.78);border:1px solid rgba(34,211,238,.28);
+    box-shadow:0 0 24px rgba(34,211,238,.08) inset;text-align:center}
+  .g-big{font-family:'Orbitron',system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:.14em;display:flex;align-items:center;justify-content:center;gap:10px}
+  .g-dot{width:12px;height:12px;border-radius:50%;background:#475569}
+  .g-on .g-dot{background:#22d3ee;box-shadow:0 0 0 0 rgba(34,211,238,.7);animation:gPulso 1.5s infinite}
+  .g-warn .g-dot{background:#f59e0b}
+  @keyframes gPulso{70%{box-shadow:0 0 0 12px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+  .g-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:left}
+  .g-grid div{background:rgba(2,6,23,.7);border:1px solid rgba(99,102,241,.2);border-radius:12px;padding:9px 11px}
+  .g-grid small{display:block;font-size:11px;color:#94a3b8;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .g-grid b{font-family:'Orbitron',system-ui,sans-serif;font-size:14px;color:#a5f3fc;font-weight:500}
+  .g-msg{margin-top:12px;font-size:15px;color:#cbd5e1;line-height:1.4}
+  .g-msg .cola{color:#fbbf24}
+  #gpsApp label{display:block;font-size:12px;color:#7dd3fc;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 5px}
+  #gpsApp input,#gpsApp select{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(34,211,238,.25);background:rgba(15,23,42,.85);
+    color:#fff;font-size:16px;font-family:inherit;outline:none}
+  #gpsApp input:focus,#gpsApp select:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+  .g-btn{width:100%;margin-top:18px;padding:17px;border:0;border-radius:16px;font-family:'Orbitron',system-ui,sans-serif;font-size:14px;
+    font-weight:800;letter-spacing:.12em;color:#fff;background:linear-gradient(100deg,#06b6d4,#3b82f6,#8b5cf6);box-shadow:0 8px 28px rgba(59,130,246,.45)}
+  .g-btn.stop{background:linear-gradient(100deg,#334155,#1e293b);box-shadow:none}
+  #gpsApp details{margin-top:14px;background:rgba(15,23,42,.7);border:1px solid rgba(99,102,241,.25);border-radius:14px;padding:11px 13px}
+  #gpsApp summary{font-weight:600;font-size:15px;color:#a5f3fc;cursor:pointer}
+  .g-ayuda{font-size:14.5px;color:#cbd5e1;line-height:1.5;margin-top:8px}
+  .g-ayuda b{color:#fff}
 </style>
 </head>
 <body>
@@ -288,7 +323,40 @@
   </div>
 </div>
 <div id="pieSired" aria-hidden="true"><canvas id="pieFx"></canvas><i class="res"></i><i class="lin"></i><div class="cont"><i class="pt"></i><span class="tx" id="pieTxt">TECNOLOGÍA SIRED</span><i class="pt"></i></div></div>
-<div id="marco"><iframe id="app" title="Aplicación" allow="clipboard-write; web-share; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<div id="marco"><div id="gpsApp">
+  <div class="g-tit">
+    <div class="g-logo"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#eaf6ff"/></svg></div>
+    <div><h2>AMBULANCIA · GPS</h2><small>CENTRO DE REFERENCIAS · SANTO DOMINGO</small></div>
+  </div>
+  <div class="g-est" id="gEst">
+    <div class="g-big"><span class="g-dot"></span><span id="gEstTxt">SIN TRANSMITIR</span></div>
+    <div class="g-grid">
+      <div><small>Enviadas</small><b id="gEnv">0</b></div>
+      <div><small>En espera</small><b id="gCola">0</b></div>
+      <div><small>Posición</small><b id="gPos">—</b></div>
+      <div><small>Precisión</small><b id="gPrec">—</b></div>
+    </div>
+    <div class="g-msg" id="gMsg">Complete los datos y pulse <b>INICIAR TRANSMISIÓN</b>.</div>
+  </div>
+  <div id="gForm">
+    <label>Unidad</label><input id="gU" placeholder="AMB-01" autocapitalize="characters">
+    <label>N° de referencia (opcional)</label><input id="gR" placeholder="2215 - 00710">
+    <label>Conductor</label><input id="gC" placeholder="Nombre del conductor">
+    <label>Estado</label>
+    <select id="gE"><option>EN RUTA AL DESTINO</option><option>RECOGIENDO PACIENTE</option><option>PACIENTE ENTREGADO</option><option>RETORNANDO</option></select>
+    <label>Clave GPS</label><input id="gK" type="password" placeholder="Clave de CONFIG → GPS_TOKEN">
+  </div>
+  <button class="g-btn" id="gBtn">INICIAR TRANSMISIÓN</button>
+  <details>
+    <summary>❓ Permiso de ubicación / ayuda</summary>
+    <div class="g-ayuda">
+      <p><b>La primera vez</b> el celular pregunta si permite la ubicación: toque <b>Permitir</b>.</p>
+      <p><b>Android (Chrome):</b> si lo negó, toque el candado 🔒 junto a la dirección → Permisos → Ubicación → <b>Permitir</b>. Si está instalada como app: mantenga presionado el ícono → Información de la app → Permisos → Ubicación → <b>Permitir</b>. Y verifique que la ubicación del teléfono esté encendida.</p>
+      <p><b>iPhone:</b> Ajustes → Privacidad y seguridad → Localización → <b>activada</b>, y luego Ajustes → Safari → Ubicación → <b>Preguntar</b> o <b>Permitir</b>.</p>
+      <p><b>Durante el traslado</b> deje esta pantalla abierta: se mantiene encendida sola. Sin señal, las posiciones se guardan y se envían cuando vuelve la cobertura.</p>
+    </div>
+  </details>
+</div></div>
 
 <noscript>Esta página necesita JavaScript activado.</noscript>
 <script>
@@ -297,7 +365,7 @@
   // =====================================================================
 
   // 1) Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec):
-  var URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbw04Av4zqHT_i5mUc6bQBPAeeKciGz2RiBRQiFpw3acWiRCJ4njZSBKSPVmn0nq2zIT/exec?page=gps";
+  var URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbw04Av4zqHT_i5mUc6bQBPAeeKciGz2RiBRQiFpw3acWiRCJ4njZSBKSPVmn0nq2zIT/exec";
 
   // 2) Nombre que aparece en la PESTAÑA del navegador (pon el que quieras):
   var NOMBRE_PESTANA = "GPS_AMBULANCIA";
@@ -403,13 +471,8 @@
     $("ayuda").innerHTML = "FALTA CONFIGURAR LA URL<br>Edita este archivo y pega la URL /exec en <b>URL_APPS_SCRIPT</b>";
     $("ayuda").style.opacity = "1";
   } else {
-    // Se conserva lo que venga después del "?" (por ejemplo ?verificar=SOL-...)
-    var destino = URL_APPS_SCRIPT + (location.search || "");
-    var marco = $("app");
-    marco.src = destino;
-    $("directo").href = destino;
-    marco.addEventListener("load", function () { listo = true; });
-    setTimeout(function () { $("ayuda").style.opacity = "1"; }, 9000);
+    // La pantalla GPS está en este mismo archivo: no hay nada que esperar
+    setTimeout(function () { listo = true; }, 900);
   }
 
   /* ---------- Pie de marca: circuito digital con pulsos eléctricos ---------- */
@@ -499,6 +562,78 @@
     window.addEventListener("resize", medir);
     window.addEventListener("orientationchange", function () { setTimeout(medir, 250); });
     medir(); iniciar();
+  })();
+
+  /* ===================== GPS: envía la ubicación a Apps Script ===================== */
+  (function () {
+    var SERVIDOR = URL_APPS_SCRIPT.split("?")[0];   // dirección /exec, sin ?page=gps
+    var CADA_SEG = 15;                              // cada cuántos segundos se envía
+    var W = null, T = null, last = null, enviadas = 0, wake = null, enviando = false, opaco = false;
+    var CAMPOS = ["gU", "gR", "gC", "gE", "gK"];
+    CAMPOS.forEach(function (id) { try { var v = localStorage.getItem("amb_" + id); if (v) $(id).value = v; } catch (e) {} });
+    function cola() { try { return JSON.parse(localStorage.getItem("amb_cola") || "[]"); } catch (e) { return []; } }
+    function guardarCola(q) { try { localStorage.setItem("amb_cola", JSON.stringify(q.slice(-2000))); } catch (e) {} $("gCola").textContent = q.length; }
+    guardarCola(cola());
+    function estado(clase, txt, msg) { $("gEst").className = "g-est " + clase; $("gEstTxt").textContent = txt; if (msg != null) $("gMsg").innerHTML = msg; }
+    function urlDe(p) { var q = ["action=gps"]; for (var k in p) q.push(k + "=" + encodeURIComponent(p[k])); return SERVIDOR + "?" + q.join("&"); }
+    function enviarPunto(p) {
+      if (opaco) return fetch(urlDe(p), { mode: "no-cors" }).then(function () { return true; }).catch(function () { return false; });
+      return fetch(urlDe(p), { redirect: "follow" }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok === false) { estado("g-warn", "CLAVE INCORRECTA", "⚠ " + j.error + ". Revise la clave GPS."); return "clave"; }
+        return true;
+      }).catch(function () { if (!navigator.onLine) return false; opaco = true; return true; });
+    }
+    function tick() {
+      if (!last) return;
+      var c = last.coords, q = cola();
+      q.push({ unidad: $("gU").value.trim() || "AMB-01", ref: $("gR").value.trim(), conductor: $("gC").value.trim(), estado: $("gE").value,
+               token: $("gK").value.trim(), lat: c.latitude.toFixed(6), lng: c.longitude.toFixed(6),
+               vel: c.speed != null ? Math.round(c.speed * 3.6) : "", t: last.timestamp || Date.now() });
+      guardarCola(q); vaciar();
+    }
+    function vaciar() {
+      if (enviando) return;
+      var q = cola(); if (!q.length) return;
+      if (!navigator.onLine) { estado("g-warn", "SIN SEÑAL · GUARDANDO", '<span class="cola">📵 Sin conexión. ' + q.length + " posiciones guardadas; se enviarán al volver la señal.</span>"); return; }
+      enviando = true;
+      enviarPunto(q[0]).then(function (ok) {
+        enviando = false;
+        if (ok === "clave") return;
+        if (ok) {
+          var r = cola(); r.shift(); guardarCola(r); enviadas++; $("gEnv").textContent = enviadas;
+          estado("g-on", "TRANSMITIENDO", "✅ Última posición enviada: " + new Date().toLocaleTimeString("es-PE"));
+          if (r.length) setTimeout(vaciar, 300);
+        } else estado("g-warn", "SIN SEÑAL · GUARDANDO", '<span class="cola">📵 No se pudo enviar. ' + cola().length + " posiciones en espera.</span>");
+      });
+    }
+    window.addEventListener("online", vaciar);
+    function pantallaEncendida() { try { if ("wakeLock" in navigator) navigator.wakeLock.request("screen").then(function (w) { wake = w; }).catch(function () {}); } catch (e) {} }
+    document.addEventListener("visibilitychange", function () { if (W !== null && document.visibilityState === "visible") { pantallaEncendida(); vaciar(); } });
+    function detener(msg) {
+      if (W !== null) navigator.geolocation.clearWatch(W); clearInterval(T); W = null;
+      if (wake) { try { wake.release(); } catch (e) {} wake = null; }
+      $("gBtn").textContent = "INICIAR TRANSMISIÓN"; $("gBtn").className = "g-btn"; $("gForm").style.display = "";
+      if (msg) estado("g-warn", msg[0], msg[1]);
+    }
+    $("gBtn").onclick = function () {
+      if (W !== null) return detener(["TRANSMISIÓN DETENIDA", cola().length ? "Quedan " + cola().length + " posiciones por enviar; se enviarán al volver a iniciar." : "Puede cerrar la app."]);
+      if (!$("gK").value.trim()) return estado("g-warn", "FALTA LA CLAVE", "Escriba la clave GPS.");
+      CAMPOS.forEach(function (id) { try { localStorage.setItem("amb_" + id, $(id).value); } catch (e) {} });
+      if (!navigator.geolocation) return estado("g-warn", "SIN GPS", "Este dispositivo no tiene GPS disponible.");
+      estado("g-warn", "BUSCANDO SEÑAL GPS…", "Si el teléfono pregunta, toque <b>Permitir</b> ubicación.");
+      W = navigator.geolocation.watchPosition(function (pos) {
+        var primera = !last; last = pos;
+        $("gPos").textContent = pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4);
+        $("gPrec").textContent = "±" + Math.round(pos.coords.accuracy) + " m";
+        if (primera) tick();
+      }, function (err) {
+        if (err.code === 1) detener(["PERMISO DENEGADO", "⚠ La ubicación está bloqueada para esta página. Abra <b>❓ Permiso de ubicación</b> abajo, actívela y vuelva a pulsar Iniciar."]);
+        else estado("g-warn", "SIN UBICACIÓN", "⚠ No se obtiene señal GPS. Salga a un lugar abierto.");
+      }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+      T = setInterval(tick, CADA_SEG * 1000);
+      pantallaEncendida();
+      $("gBtn").textContent = "DETENER TRANSMISIÓN"; $("gBtn").className = "g-btn stop"; $("gForm").style.display = "none";
+    };
   })();
 </script>
 </body>
